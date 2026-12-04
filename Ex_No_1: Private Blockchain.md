@@ -1,122 +1,265 @@
+# EX.NO: 01 – CREATING A PRIVATE BLOCKCHAIN
 
-EX.NO-1
-CREATING A PRIVATE DATE: BLOCKCHAIN
-AIM
-To create a Private Blockchain and to add nodes, create accounts, transfer Ether into it by creating
-and deploying Smart contract.
-PROCEDURE
+## AIM
 
-```
-1.Go to https //geth.ethereum.org/ and download the software for windows. While installing select
-both geth and development tools.
-2.To check whether the geth is installed ,run “geth” command in your command prompt.
-3.To create a Private Blockchain , we must create a genesis block.
-In your command prompt, create a directory go-ethereum.
-mkdir go-ethereum
-cd go-ethereum
-4.Create two nodes inside go-ethereum.
-mkdir node1
-mkdir node2
-5.Open vs code using “code .”
-To create account for two nodes
-6.Open terminal in vs code and change directory to node1.
-cd node1
-geth --datadir "./data" account new
-Save the public address and password of node1 in info.txt.
-3
-7.Repeat the same procedures for node2
-cd ..
-cd node2
-geth --datadir "./data" account new
-Save the public address and password of node2 in info.txt.
-To create a genesis block
-8.Create a file named “privateblock.json” inside go-ethereum.
- Replace {Chain id } with your own chain id and check whether it exists or not using https
-//chainlist.org/
- Replace initial signer address and firstnode address with node1 address saved in info.txt.
- And second node with node2 address saved in info.txt
- Then replace balance as “3000000000000000000” for both nodes.
-To configure both nodes using genesis block
-9.change directory to node1 in terminal and run this command.
-geth --datadir ./data init ../privateblock.json
-10.Split terminal and cd to node2 and run the same.
-11. Again split terminal and create bootnode.
-mkdir bnode
-cd bnode
-12. To generate key
-bootnode -genkey boot.key
-bootnode -nodekey boot.key verbosity 7 -addr "127.0.0.1 30301"
-4
-13. save the enode value in info.txt.
-14.Run node1 and node2
-To start node1 > geth --datadir "./data" --port 30304 --bootnodes enode //{ YOUR_VALUE } --
-authrpc.port 8547 --ipcdisable --allow-insecure-unlock --http --http.corsdomain="https
-//remix.ethereum.org" --http.api web3,eth,debug,personal,net --networkid { NETWORK_ID } --
-unlock { ADDRESS_NODE1 } --password { PASSWORD_FILE_NAME_EXTENSION } --
-mine --miner.etherbase= { SIGNER_ADDRESS }
-To start node2 > geth --datadir "./data" --port 30306 --bootnodes enode //{ YOUR_VALUE } -
-authrpc.port 8546 --networkid { NETWORK_ID } --unlock { ADDRESS_NODE2 } --password
-{ PASSWORD_FILE_WITH_EXTENSION }
- Replace Node1 address in {signer address} and {address node1} and enode value with
-{your value}
- {Network id} is your chain id given in privateblock.json.
- Create password.txt undernode1 and node2 and enter the password in it.
- Replace password.txt with { PASSWORD_FILE_NAME_EXTENSION }.
-15.Go to https //remix.ethereum.org/ and in left pane click deploy and run transactions icon.
-16.Change the environment to Custom-External HTTP Provider
-17.Click on file and under contract, create new file named “New.sol”
-18.Save the file and go to deploy tab and click deploy.
-19.Node1 has deployed and added to blockchain.
-5
-PROGRAM
-#Genesis file privateblock.json
+To create a private blockchain using Geth, add nodes, create accounts, transfer Ether, and deploy a smart contract using Remix IDE.
+
+## PROCEDURE
+
+### Part 1: Installing Geth and Creating Directories
+
+1. Visit [Geth Official Website](https://geth.ethereum.org/) and download Geth for Windows.
+2. During installation, select both **Geth** and **Development Tools**.
+3. Open Command Prompt or PowerShell and verify the installation:
+
+   ```powershell
+   geth
+   ```
+
+4. Create a directory named `go-ethereum`:
+
+   ```powershell
+   mkdir go-ethereum
+   cd go-ethereum
+   ```
+
+5. Create two directories for the blockchain nodes:
+
+   ```powershell
+   mkdir node1
+   mkdir node2
+   ```
+
+### Part 2: Creating Accounts for Nodes
+
+6. Open the project directory in VS Code:
+
+   ```powershell
+   code .
+   ```
+
+7. Open the terminal and navigate to Node1:
+
+   ```powershell
+   cd node1
+   ```
+
+8. Create a new account for Node1:
+
+   ```powershell
+   geth --datadir "./data" account new
+   ```
+
+9. Save the generated public address and password in `info.txt`.
+
+10. Repeat the same procedure for Node2:
+
+    ```powershell
+    cd ..
+    cd node2
+    geth --datadir "./data" account new
+    ```
+
+11. Save the generated Node2 account address and password in `info.txt`.
+
+### Part 3: Creating the Genesis Block
+
+12. Create a file named `privateblock.json` inside the main `go-ethereum` directory.
+
+13. Configure the genesis file using the following settings:
+
+   - Replace the Chain ID with your chosen private network ID.
+   - Set the initial signer address using the Node1 account address.
+   - Add the Node1 and Node2 addresses to the `extradata` field.
+   - Allocate an initial balance of `3000000000000000000` Wei to both accounts.
+   - Configure the Clique consensus mechanism with a block period of 5 seconds and an epoch of 30000.
+
+### Part 4: Initializing Both Nodes
+
+14. Navigate to the Node1 directory and initialize the blockchain:
+
+   ```powershell
+   geth --datadir "./data" init ../privateblock.json
+   ```
+
+15. Open another terminal, navigate to Node2, and execute the same initialization command:
+
+   ```powershell
+   geth --datadir "./data" init ../privateblock.json
+   ```
+
+### Part 5: Creating and Configuring the Bootnode
+
+16. Create a directory named `bnode` inside the main project directory:
+
+   ```powershell
+   mkdir bnode
+   cd bnode
+   ```
+
+17. Generate the bootnode key:
+
+   ```powershell
+   bootnode -genkey boot.key
+   ```
+
+18. Start the bootnode:
+
+   ```powershell
+   bootnode -nodekey boot.key -verbosity 7 -addr "127.0.0.1:30301"
+   ```
+
+19. Copy the generated ENODE address and save it in `info.txt`. This address will be used to connect Node1 and Node2.
+
+### Part 6: Starting Node1 and Node2
+
+20. Create a `password.txt` file inside both the Node1 and Node2 directories. Enter the corresponding account password in each file.
+
+21. Start Node1 using the following command:
+
+   ```powershell
+   geth --datadir "./data" --port 30304 --bootnodes "enode://YOUR_BOOTNODE_ENODE" --authrpc.port 8547 --ipcdisable --allow-insecure-unlock --http --http.corsdomain="https://remix.ethereum.org" --http.api web3,eth,debug,personal,net --networkid YOUR_NETWORK_ID --unlock NODE1_ADDRESS --password "./password.txt" --mine --miner.etherbase=NODE1_ADDRESS
+   ```
+
+22. Start Node2 in a separate terminal:
+
+   ```powershell
+   geth --datadir "./data" --port 30306 --bootnodes "enode://YOUR_BOOTNODE_ENODE" --authrpc.port 8546 --networkid YOUR_NETWORK_ID --unlock NODE2_ADDRESS --password "./password.txt"
+   ```
+
+23. Replace the placeholders with the following values:
+
+   - `YOUR_BOOTNODE_ENODE` – Generated bootnode ENODE address.
+   - `YOUR_NETWORK_ID` – Chain ID configured in `privateblock.json`.
+   - `NODE1_ADDRESS` – Node1 account address.
+   - `NODE2_ADDRESS` – Node2 account address.
+
+24. Node1 acts as the mining node, while Node2 joins the private blockchain as a non-mining node.
+
+### Part 7: Connecting Remix IDE
+
+25. Visit [Remix IDE](https://remix.ethereum.org/).
+
+26. Open the **Deploy & Run Transactions** section from the left sidebar.
+
+27. Select **Custom - External HTTP Provider** under the Environment dropdown.
+
+28. Enter the Node1 HTTP RPC URL:
+
+   ```text
+   http://127.0.0.1:8545
+   ```
+
+29. Confirm the connection to the private blockchain.
+
+### Part 8: Creating and Deploying the Smart Contract
+
+30. Open the File Explorer in Remix IDE.
+
+31. Create a new Solidity file named `New.sol`.
+
+32. Enter the following smart contract code:
+
+   ```solidity
+   // SPDX-License-Identifier: MIT
+   pragma solidity ^0.8.19;
+
+   contract New {
+       string name;
+
+       function setName(string memory _name) public {
+           name = _name;
+       }
+
+       function getName() public view returns (string memory) {
+           return name;
+       }
+   }
+   ```
+
+33. Save the Solidity file.
+
+34. Compile the smart contract using the **Compile** button.
+
+35. Navigate to the Deploy & Run Transactions section and click **Deploy**.
+
+36. After successful deployment, the contract address and transaction details will be displayed in Remix IDE.
+
+## PROGRAM
+
+### 1. Genesis File – `privateblock.json`
+
+The genesis file defines the initial configuration of the private blockchain.
+
+```json
 {
-"config" {
-"chainId" 878787,
-"homesteadBlock" 0,
-"eip150Block" 0,
-"eip155Block" 0,
-"eip158Block" 0,
-"byzantiumBlock" 0,
-"constantinopleBlock" 0,
-"petersburgBlock" 0,
-"istanbulBlock" 0,
-"berlinBlock" 0,
-"clique" {
-"period" 5,
-"epoch" 30000
-}
-},
-"difficulty" "1",
-"gasLimit" "8000000",
-"extradata"
-"0x00000000000000000000000000000000000000000000000000000000000000001d09cd3F475a65
-7381b223A9c91029865b27E0270000000000000000000000000000000000000000000000000000000
-000000000000000000000000000000000000000000000000000000000000000000000000000",
-"alloc" {
-"1d09cd3F475a657381b223A9c91029865b27E027" { "balance" "3000000000000000000" },
-"e503980FB9E4D17048b973B0ee01759DcF2d7879" { "balance" "3000000000000000000" }
-}
-}
-6
-#Smart Contract New.sol
-//SPDX-License-Identifier MIT
-pragma solidity ^0.8.19;
-contract New{
-string name;
-function setName(string memory _name) public {
-name= _name;
-}
-function getName() public view returns (string memory){
-return name;
-}
+  "config": {
+    "chainId": 878787,
+    "homesteadBlock": 0,
+    "eip150Block": 0,
+    "eip155Block": 0,
+    "eip158Block": 0,
+    "byzantiumBlock": 0,
+    "constantinopleBlock": 0,
+    "petersburgBlock": 0,
+    "istanbulBlock": 0,
+    "berlinBlock": 0,
+    "clique": {
+      "period": 5,
+      "epoch": 30000
+    }
+  },
+  "difficulty": "1",
+  "gasLimit": "8000000",
+  "extradata": "YOUR_VALID_CLIQUE_EXTRADATA",
+  "alloc": {
+    "1d09cd3F475a657381b223A9c91029865b27E027": {
+      "balance": "3000000000000000000"
+    },
+    "e503980FB9E4D17048b973B0ee01759DcF2d7879": {
+      "balance": "3000000000000000000"
+    }
+  }
 }
 ```
-OUTPUT
-# Deploying Transaction in Remix
-7
-# Contract Creation Output in Command Prompt
-<img width="1180" height="492" alt="image" src="https://github.com/user-attachments/assets/fc0eaa31-1340-4c3e-8410-3ca49a1f4dcd" />
 
-RESULT: Thus, the Private Blockchain is created, nodes are added with accounts, and Ether is transferred
-into it by creating and deploying Smart contract successfully
+**Note:** Replace `YOUR_VALID_CLIQUE_EXTRADATA` with the complete Clique extraData value containing the signer address or addresses.
+
+### 2. Smart Contract – `New.sol`
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.19;
+
+contract New {
+    string name;
+
+    function setName(string memory _name) public {
+        name = _name;
+    }
+
+    function getName() public view returns (string memory) {
+        return name;
+    }
+}
+```
+
+**Description:**
+
+- `setName()` – Stores a string value in the smart contract.
+- `getName()` – Returns the stored string value.
+- The contract is deployed on the private Ethereum blockchain using Remix IDE.
+
+## OUTPUT
+
+### 1. Deploying the Smart Contract in Remix IDE
+
+<img width="1919" height="1137" alt="Screenshot 2026-12-04 084745" src="https://github.com/user-attachments/assets/d45d22b5-15b7-43b3-b7f3-3309d2c38bda" />
+
+### 2. Contract Creation Output in Command Prompt
+
+<img width="1800" height="1090" alt="Screenshot 2026-12-04 084712" src="https://github.com/user-attachments/assets/75dbcc63-189f-4e66-8e3d-260cdefa082f" />
+
+## RESULT
+
+Thus, a private blockchain was successfully created using Geth. Two nodes were configured with individual accounts and connected through a bootnode. Ether was allocated to the accounts, and a smart contract was successfully created, compiled, and deployed using Remix IDE.
